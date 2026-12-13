@@ -1,0 +1,14 @@
+Model,Orig_PerfectMatch,Orig_LRAP,Orig_RankingLoss,Ofus_PerfectMatch,Ofus_LRAP,Ofus_RankingLoss,Delta_PerfectMatch
+Snowflake_Arctic_M_2k,52.53,0.6847,0.1823,47.19,0.6592,0.2019,-5.34
+Snowflake_Arctic_L_8k,56.46,0.6643,0.1741,50.84,0.6553,0.1934,-5.62
+Nomic_v1_8k,49.72,0.644,0.2056,45.22,0.6073,0.2329,-4.49
+Nomic_v1.5_8k,49.44,0.64,0.2137,43.26,0.602,0.2424,-6.18
+GTE_ModernBERT_Base_8k,50.84,0.6569,0.1964,47.19,0.6288,0.2232,-3.65
+Jaccard_Lex_Unlimited,27.53,0.4961,0.3206,26.4,0.494,0.3234,-1.12
+TFIDF_Lex_Unlimited,53.09,0.6416,0.1951,49.72,0.6237,0.2094,-3.37
+BM25_Lex_Unlimited,38.48,0.572,0.2494,36.24,0.5634,0.2607,-2.25
+BoW_Cosine_Unlimited,45.51,0.6029,0.2314,41.85,0.5828,0.2473,-3.65
+TFIDF_Char_Unlimited,44.38,0.632,0.2404,40.45,0.6127,0.2542,-3.93
+Dice_Lex_Unlimited,27.53,0.4961,0.3206,26.4,0.494,0.3234,-1.12
+Overlap_Lex_Unlimited,30.06,0.4618,0.3515,29.78,0.4574,0.3561,-0.28
+LSA_SVD_Unlimited,43.54,0.6135,0.2323,39.33,0.5938,0.2478,-4.21

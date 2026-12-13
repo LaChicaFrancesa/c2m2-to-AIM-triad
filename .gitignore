@@ -1,0 +1,18 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*.ipynb_checkpoints/
+.python-version
+
+# Environments
+.venv/
+venv*/
+env/
+catboost_info/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Working / draft material not intended for publication
+Direcciones.txt

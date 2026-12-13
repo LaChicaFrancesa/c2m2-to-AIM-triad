@@ -1,0 +1,46 @@
+{
+  "carga_datos_s": 2.87,
+  "expertas": [
+    {
+      "nombre": "Snowflake_Arctic_L_8k",
+      "tipo": "sbert",
+      "t_carga_prep_s": 14.98,
+      "t_infer_train_s": 44.88,
+      "t_total_s": 59.86,
+      "ms_por_control": 126.07
+    },
+    {
+      "nombre": "Nomic_v1_8k",
+      "tipo": "sbert",
+      "t_carga_prep_s": 10.74,
+      "t_infer_train_s": 15.51,
+      "t_total_s": 26.25,
+      "ms_por_control": 43.57
+    },
+    {
+      "nombre": "TFIDF_Char_Unlimited",
+      "tipo": "lexical",
+      "t_carga_prep_s": 0.0,
+      "t_infer_train_s": 0.28,
+      "t_total_s": 0.28,
+      "ms_por_control": 0.8
+    },
+    {
+      "nombre": "ExtraTrees Puro",
+      "tipo": "boost",
+      "t_carga_prep_s": 0.59,
+      "t_infer_train_s": 96.39,
+      "t_total_s": 96.99,
+      "ms_por_control": 270.77
+    },
+    {
+      "nombre": "CatBoost + backtranslation",
+      "tipo": "boost",
+      "t_carga_prep_s": 0.74,
+      "t_infer_train_s": 394.49,
+      "t_total_s": 395.23,
+      "ms_por_control": 1108.11
+    }
+  ],
+  "fusion_y_diagnostico_s": 0.0
+}

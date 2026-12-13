@@ -1,0 +1,202 @@
+Extracting dynamic inference times from HTML reports for making report...
+Loading CSV files...
+
+Generating stability analysis (Strict reading from HTML)...
+
+
+STABILITY CRITERIA LEGEND (Cross-Fold Dispersion):
+  * Formula  : CV = (SD / Mean) * 100 across the 5 folds
+  * Structure: Consistency of tree depth (max_depth/depth <= 35.0%),
+               network width (n_d <= 35.0%), or learning_rate (<= 25.0%)
+  * Effort   : Consistency of boosting iterations (n_estimators/iterations/max_iter)
+               or TabNet decision steps (n_steps) (Limit: <= 40.0%)
+
+
+
+STABILITY FILTER VERDICT (FOLD-BY-FOLD & CV):
+
+[REJECTED] LightGBM
+    Fold 1 | Loss: 0.1389 | {'n_estimators': 430, 'learning_rate': 0.0104, 'max_depth': 7}
+    Fold 2 | Loss: 0.1408 | {'n_estimators': 479, 'learning_rate': 0.0287, 'max_depth': 7}
+    Fold 3 | Loss: 0.1235 | {'n_estimators': 284, 'learning_rate': 0.0748, 'max_depth': 3}
+    Fold 4 | Loss: 0.1203 | {'n_estimators': 286, 'learning_rate': 0.0235, 'max_depth': 5} *
+    Fold 5 | Loss: 0.1484 | {'n_estimators': 110, 'learning_rate': 0.0278, 'max_depth': 4}
+  - Tree Depth (max_depth) -> STABLE [PASS] | Values: [7, 7, 3, 5, 4] | Mean: 5.20, SD: 1.60 | CV: 30.8% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> UNSTABLE [FAIL] | Values: [430, 479, 284, 286, 110] | Mean: 317.80, SD: 129.54 | CV: 40.8% (Limit: <= 40.0%)
+
+[REJECTED] LightGBM + BT
+    Fold 1 | Loss: 0.1357 | {'n_estimators': 464, 'learning_rate': 0.0138, 'max_depth': 3}
+    Fold 2 | Loss: 0.1452 | {'n_estimators': 481, 'learning_rate': 0.0345, 'max_depth': 3}
+    Fold 3 | Loss: 0.1278 | {'n_estimators': 250, 'learning_rate': 0.2537, 'max_depth': 8}
+    Fold 4 | Loss: 0.1181 | {'n_estimators': 409, 'learning_rate': 0.026, 'max_depth': 7} *
+    Fold 5 | Loss: 0.1463 | {'n_estimators': 319, 'learning_rate': 0.1111, 'max_depth': 8}
+  - Tree Depth (max_depth) -> UNSTABLE [FAIL] | Values: [3, 3, 8, 7, 8] | Mean: 5.80, SD: 2.32 | CV: 39.9% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [464, 481, 250, 409, 319] | Mean: 384.60, SD: 87.88 | CV: 22.8% (Limit: <= 40.0%)
+
+[APPROVED] ExtraTrees
+    Fold 1 | Loss: 0.1442 | {'n_estimators': 288, 'max_depth': 25}
+    Fold 2 | Loss: 0.1452 | {'n_estimators': 248, 'max_depth': 25}
+    Fold 3 | Loss: 0.1387 | {'n_estimators': 159, 'max_depth': 23}  <-- BEST FOLD (Min Loss)
+    Fold 4 | Loss: 0.1430 | {'n_estimators': 250, 'max_depth': 24}
+    Fold 5 | Loss: 0.1603 | {'n_estimators': 250, 'max_depth': 24}
+  - Tree Depth (max_depth) -> STABLE [PASS] | Values: [25, 25, 23, 24, 24] | Mean: 24.20, SD: 0.75 | CV: 3.1% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [288, 248, 159, 250, 250] | Mean: 239.00, SD: 42.72 | CV: 17.9% (Limit: <= 40.0%)
+
+[REJECTED] ExtraTrees + BT
+    Fold 1 | Loss: 0.1442 | {'n_estimators': 140, 'max_depth': 23}
+    Fold 2 | Loss: 0.1506 | {'n_estimators': 473, 'max_depth': 19}
+    Fold 3 | Loss: 0.1408 | {'n_estimators': 129, 'max_depth': 25} *
+    Fold 4 | Loss: 0.1441 | {'n_estimators': 123, 'max_depth': 23}
+    Fold 5 | Loss: 0.1603 | {'n_estimators': 288, 'max_depth': 25}
+  - Tree Depth (max_depth) -> STABLE [PASS] | Values: [23, 19, 25, 23, 25] | Mean: 23.00, SD: 2.19 | CV: 9.5% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> UNSTABLE [FAIL] | Values: [140, 473, 129, 123, 288] | Mean: 230.60, SD: 135.77 | CV: 58.9% (Limit: <= 40.0%)
+
+[APPROVED] XGBoost
+    Fold 1 | Loss: 0.1346 | {'n_estimators': 245, 'learning_rate': 0.0253, 'max_depth': 5}
+    Fold 2 | Loss: 0.1463 | {'n_estimators': 160, 'learning_rate': 0.0291, 'max_depth': 3}
+    Fold 3 | Loss: 0.1278 | {'n_estimators': 152, 'learning_rate': 0.0139, 'max_depth': 6}
+    Fold 4 | Loss: 0.1181 | {'n_estimators': 149, 'learning_rate': 0.2091, 'max_depth': 6}  <-- BEST FOLD (Min Loss)
+    Fold 5 | Loss: 0.1452 | {'n_estimators': 266, 'learning_rate': 0.0161, 'max_depth': 6}
+  - Tree Depth (max_depth) -> STABLE [PASS] | Values: [5, 3, 6, 6, 6] | Mean: 5.20, SD: 1.17 | CV: 22.4% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [245, 160, 152, 149, 266] | Mean: 194.40, SD: 50.46 | CV: 26.0% (Limit: <= 40.0%)
+
+[REJECTED] XGBoost + BT
+    Fold 1 | Loss: 0.1303 | {'n_estimators': 265, 'learning_rate': 0.02, 'max_depth': 3}
+    Fold 2 | Loss: 0.1419 | {'n_estimators': 191, 'learning_rate': 0.1445, 'max_depth': 3}
+    Fold 3 | Loss: 0.1257 | {'n_estimators': 213, 'learning_rate': 0.0123, 'max_depth': 3}
+    Fold 4 | Loss: 0.1213 | {'n_estimators': 242, 'learning_rate': 0.0208, 'max_depth': 3} *
+    Fold 5 | Loss: 0.1408 | {'n_estimators': 115, 'learning_rate': 0.0434, 'max_depth': 7}
+  - Tree Depth (max_depth) -> UNSTABLE [FAIL] | Values: [3, 3, 3, 3, 7] | Mean: 3.80, SD: 1.60 | CV: 42.1% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [265, 191, 213, 242, 115] | Mean: 205.20, SD: 51.63 | CV: 25.2% (Limit: <= 40.0%)
+
+[APPROVED] CatBoost
+    Fold 1 | Loss: 0.1282 | {'iterations': 530, 'learning_rate': 0.1883, 'depth': 5}
+    Fold 2 | Loss: 0.1311 | {'iterations': 696, 'learning_rate': 0.1044, 'depth': 4}
+    Fold 3 | Loss: 0.1192 | {'iterations': 634, 'learning_rate': 0.1565, 'depth': 4}
+    Fold 4 | Loss: 0.1062 | {'iterations': 452, 'learning_rate': 0.0596, 'depth': 5}  <-- BEST FOLD (Min Loss)
+    Fold 5 | Loss: 0.1419 | {'iterations': 688, 'learning_rate': 0.1287, 'depth': 4}
+  - Tree Depth (max_depth) -> STABLE [PASS] | Values: [5, 4, 4, 5, 4] | Mean: 4.40, SD: 0.49 | CV: 11.1% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [530, 696, 634, 452, 688] | Mean: 600.00, SD: 94.78 | CV: 15.8% (Limit: <= 40.0%)
+
+[APPROVED] CatBoost + BT
+    Fold 1 | Loss: 0.1271 | {'iterations': 495, 'learning_rate': 0.1337, 'depth': 4}
+    Fold 2 | Loss: 0.1376 | {'iterations': 323, 'learning_rate': 0.153, 'depth': 7}
+    Fold 3 | Loss: 0.1224 | {'iterations': 691, 'learning_rate': 0.1249, 'depth': 4}
+    Fold 4 | Loss: 0.1083 | {'iterations': 389, 'learning_rate': 0.0752, 'depth': 4}  <-- BEST FOLD (Min Loss)
+    Fold 5 | Loss: 0.1441 | {'iterations': 406, 'learning_rate': 0.0676, 'depth': 6}
+  - Tree Depth (max_depth) -> STABLE [PASS] | Values: [4, 7, 4, 4, 6] | Mean: 5.00, SD: 1.26 | CV: 25.3% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [495, 323, 691, 389, 406] | Mean: 460.80, SD: 127.52 | CV: 27.7% (Limit: <= 40.0%)
+
+[REJECTED] NGBoost
+    Fold 1 | Loss: 0.1453 | {'n_estimators': 68, 'learning_rate': 0.0173}
+    Fold 2 | Loss: 0.1506 | {'n_estimators': 97, 'learning_rate': 0.0127}
+    Fold 3 | Loss: 0.1343 | {'n_estimators': 51, 'learning_rate': 0.0913}
+    Fold 4 | Loss: 0.1257 | {'n_estimators': 110, 'learning_rate': 0.0834} *
+    Fold 5 | Loss: 0.1506 | {'n_estimators': 80, 'learning_rate': 0.0482}
+  - Step Size (learning_rate) -> UNSTABLE [FAIL] | Values: [0.0173, 0.0127, 0.0913, 0.0834, 0.0482] | Mean: 0.05, SD: 0.03 | CV: 64.3% (Limit: <= 25.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [68, 97, 51, 110, 80] | Mean: 81.20, SD: 20.82 | CV: 25.6% (Limit: <= 40.0%)
+
+[REJECTED] NGBoost + BT
+    Fold 1 | Loss: 0.1442 | {'n_estimators': 93, 'learning_rate': 0.0239}
+    Fold 2 | Loss: 0.1506 | {'n_estimators': 111, 'learning_rate': 0.0102}
+    Fold 3 | Loss: 0.1387 | {'n_estimators': 123, 'learning_rate': 0.0601}
+    Fold 4 | Loss: 0.1311 | {'n_estimators': 147, 'learning_rate': 0.0413} *
+    Fold 5 | Loss: 0.1484 | {'n_estimators': 65, 'learning_rate': 0.0112}
+  - Step Size (learning_rate) -> UNSTABLE [FAIL] | Values: [0.0239, 0.0102, 0.0601, 0.0413, 0.0112] | Mean: 0.03, SD: 0.02 | CV: 64.9% (Limit: <= 25.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [93, 111, 123, 147, 65] | Mean: 107.80, SD: 27.67 | CV: 25.7% (Limit: <= 40.0%)
+
+[REJECTED] HistGradient
+    Fold 1 | Loss: 0.1335 | {'learning_rate': 0.0357, 'max_iter': 291, 'max_depth': 8}
+    Fold 2 | Loss: 0.1430 | {'learning_rate': 0.1637, 'max_iter': 207, 'max_depth': 8}
+    Fold 3 | Loss: 0.1322 | {'learning_rate': 0.0189, 'max_iter': 171, 'max_depth': 3}
+    Fold 4 | Loss: 0.1192 | {'learning_rate': 0.0607, 'max_iter': 232, 'max_depth': 6} *
+    Fold 5 | Loss: 0.1495 | {'learning_rate': 0.0182, 'max_iter': 203, 'max_depth': 3}
+  - Tree Depth (max_depth) -> UNSTABLE [FAIL] | Values: [8, 8, 3, 6, 3] | Mean: 5.60, SD: 2.24 | CV: 40.1% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [291, 207, 171, 232, 203] | Mean: 220.80, SD: 40.10 | CV: 18.2% (Limit: <= 40.0%)
+
+[APPROVED] HistGradient + BT
+    Fold 1 | Loss: 0.1335 | {'learning_rate': 0.0401, 'max_iter': 221, 'max_depth': 7}
+    Fold 2 | Loss: 0.1463 | {'learning_rate': 0.2422, 'max_iter': 185, 'max_depth': 7}
+    Fold 3 | Loss: 0.1311 | {'learning_rate': 0.0919, 'max_iter': 249, 'max_depth': 5}
+    Fold 4 | Loss: 0.1257 | {'learning_rate': 0.0282, 'max_iter': 119, 'max_depth': 7}  <-- BEST FOLD (Min Loss)
+    Fold 5 | Loss: 0.1495 | {'learning_rate': 0.203, 'max_iter': 244, 'max_depth': 3}
+  - Tree Depth (max_depth) -> STABLE [PASS] | Values: [7, 7, 5, 7, 3] | Mean: 5.80, SD: 1.60 | CV: 27.6% (Limit: <= 35.0%)
+  - Num. Trees (n_estimators) -> STABLE [PASS] | Values: [221, 185, 249, 119, 244] | Mean: 203.60, SD: 47.96 | CV: 23.6% (Limit: <= 40.0%)
+
+[REJECTED] TabNet
+    Fold 1 | Loss: 0.3590 | {'n_d': 17, 'n_steps': 4}
+    Fold 2 | Loss: 0.3933 | {'n_d': 9, 'n_steps': 4}
+    Fold 3 | Loss: 0.3911 | {'n_d': 31, 'n_steps': 4}
+    Fold 4 | Loss: 0.3359 | {'n_d': 31, 'n_steps': 3} *
+    Fold 5 | Loss: 0.4020 | {'n_d': 16, 'n_steps': 5}
+  - Network Width (n_d) -> UNSTABLE [FAIL] | Values: [17, 9, 31, 31, 16] | Mean: 20.80, SD: 8.77 | CV: 42.2% (Limit: <= 35.0%)
+  - Decision Steps (n_steps) -> STABLE [PASS] | Values: [4, 4, 4, 3, 5] | Mean: 4.00, SD: 0.63 | CV: 15.8% (Limit: <= 40.0%)
+
+[REJECTED] TabNet + BT
+    Fold 1 | Loss: 0.3376 | {'n_d': 10, 'n_steps': 4} *
+    Fold 2 | Loss: 0.3543 | {'n_d': 20, 'n_steps': 4}
+    Fold 3 | Loss: 0.3998 | {'n_d': 26, 'n_steps': 5}
+    Fold 4 | Loss: 0.3944 | {'n_d': 16, 'n_steps': 4}
+    Fold 5 | Loss: 0.4160 | {'n_d': 32, 'n_steps': 4}
+  - Network Width (n_d) -> UNSTABLE [FAIL] | Values: [10, 20, 26, 16, 32] | Mean: 20.80, SD: 7.65 | CV: 36.8% (Limit: <= 35.0%)
+  - Decision Steps (n_steps) -> STABLE [PASS] | Values: [4, 4, 5, 4, 4] | Mean: 4.20, SD: 0.40 | CV: 9.5% (Limit: <= 40.0%)
+
+Filter Complete: 27 initial models -> 18 stable models passed to Pareto Frontier.
+
+Generating Normalized Stability Quadrant Map (Chart 0)...
+Generating Statistical Validation Charts (4_1 and 4_2)...
+Clave para el pie de figura:
+1 = CatBoost; 2 = ExtraTrees + BT; 3 = CatBoost + BT; 4 = LightGBM; 5 = ExtraTrees; 6 = XGBoost + BT; 7 = HistGradient + BT; 8 = HistGradient; 9 = LightGBM + BT; 10 = XGBoost; 11 = NGBoost + BT; 12 = NGBoost; 13 = Snowflake_Arctic_L; 14 = TFIDF_Lex; 15 = GTE_ModernBERT; 16 = Snowflake_Arctic_M; 17 = Nomic_v1; 18 = Nomic_v1.5; 19 = BoW_Cosine; 20 = TFIDF_Char; 21 = LSA_SVD; 22 = BM25_Lex; 23 = Overlap_Lex; 24 = Dice_Lex; 25 = Jaccard_Lex; 26 = TabNet; 27 = TabNet + BT
+4_1 - desplazamiento máx.: 0.69 pts de Perfect Match, 0.005 de LRAP
+Saved: 4_1_Validation_PM_vs_LRPAP.png
+4_2 - desplazamiento máx.: 0.69 pts de Perfect Match, 0.004 de Ranking Loss
+Saved: 4_2_Validation_PM_vs_RankingLoss.png
+Generating Pareto Frontier Chart (4_3)...
+Saved: 4_3_Pareto_Frontier.png
+Generating Efficiency Ranking Chart (4_4)...
+Saved: 4_4_Efficiency_Ranking.png
+
+
+LATEX BLOCK READY FOR OVERLEAF (Committee Selection):
+
+
+Beyond standard efficiency metrics, we evaluated the cross-fold hyperparameter stability of the Boosting candidates using the Coefficient of Variation ($\mathrm{CV} = (\sigma / \mu) \times 100$) across the 5 validation folds. Two stability dimensions were enforced: (i) \textbf{Structural Complexity}, measuring consistency in tree depth (\texttt{max\_depth}/\texttt{depth}) or network width ($n_d$) with a maximum dispersion threshold of $35.0\%$ (or $25.0\%$ for \texttt{learning\_rate} when depth is not tuned), and (ii) \textbf{Training Effort}, measuring consistency in boosting iterations (\texttt{n\_estimators}/\texttt{iterations}/\texttt{max\_iter}) or decision steps ($n_{\text{steps}}$) with a maximum threshold of $40.0\%$. Any candidate exceeding these dispersion limits was pruned prior to committee assembly:
+
+\begin{itemize}[noitemsep,topsep=0pt]
+    \item \emph{LightGBM} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Structure:} Moderate dispersion in depth ($\mathrm{CV}=30.8\%$). \textbf{Effort:} Unstable estimators ($\mathrm{CV}=40.8\%$). Rejected by cross-fold variance guillotine.
+    \item \emph{LightGBM + BT} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Structure:} Unstable depth ($\mathrm{CV}=39.9\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=22.8\%$). Rejected by cross-fold variance guillotine.
+    \item \emph{ExtraTrees} $\rightarrow$ \textbf{Decision: Keep.} \textbf{Structure:} Stable depth ($\mathrm{CV}=3.1\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=17.9\%$). Normalized efficiency score: $94.1$. Lies on the Pareto frontier.
+    \item \emph{ExtraTrees + BT} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Structure:} Stable depth ($\mathrm{CV}=9.5\%$). \textbf{Effort:} Unstable estimators ($\mathrm{CV}=58.9\%$). Rejected by cross-fold variance guillotine.
+    \item \emph{XGBoost} $\rightarrow$ \textbf{Decision: Keep.} \textbf{Structure:} Moderate dispersion in depth ($\mathrm{CV}=22.4\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=26.0\%$). Normalized efficiency score: $75.7$.
+    \item \emph{XGBoost + BT} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Structure:} Unstable depth ($\mathrm{CV}=42.1\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=25.2\%$). Rejected by cross-fold variance guillotine.
+    \item \emph{CatBoost} $\rightarrow$ \textbf{Decision: Keep.} \textbf{Structure:} Stable depth ($\mathrm{CV}=11.1\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=15.8\%$). Normalized efficiency score: $82.1$. Lies on the Pareto frontier.
+    \item \emph{CatBoost + BT} $\rightarrow$ \textbf{Decision: Keep.} \textbf{Structure:} Moderate dispersion in depth ($\mathrm{CV}=25.3\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=27.7\%$). Normalized efficiency score: $79.5$.
+    \item \emph{NGBoost} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Learning Rate:} Unstable learning rate ($\mathrm{CV}=64.3\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=25.6\%$). Rejected by cross-fold variance guillotine.
+    \item \emph{NGBoost + BT} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Learning Rate:} Unstable learning rate ($\mathrm{CV}=64.9\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=25.7\%$). Rejected by cross-fold variance guillotine.
+    \item \emph{HistGradient} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Structure:} Unstable depth ($\mathrm{CV}=40.1\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=18.2\%$). Rejected by cross-fold variance guillotine.
+    \item \emph{HistGradient + BT} $\rightarrow$ \textbf{Decision: Keep.} \textbf{Structure:} Moderate dispersion in depth ($\mathrm{CV}=27.6\%$). \textbf{Effort:} Moderate dispersion in estimators ($\mathrm{CV}=23.6\%$). Normalized efficiency score: $61.9$.
+    \item \emph{TabNet} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Structure:} Unstable width $n_d$ ($\mathrm{CV}=42.2\%$). \textbf{Effort:} Moderate dispersion in decision steps ($\mathrm{CV}=15.8\%$). Rejected by cross-fold variance guillotine.
+    \item \emph{TabNet + BT} $\rightarrow$ \textbf{Decision: Discard.} \textbf{Structure:} Unstable width $n_d$ ($\mathrm{CV}=36.8\%$). \textbf{Effort:} Stable decision steps ($\mathrm{CV}=9.5\%$). Rejected by cross-fold variance guillotine.
+\end{itemize}
+
+===========================================================================
+BEST-FOLD HYPERPARAMETERS FOR v2_configuration.py (Min Validation Loss):
+===========================================================================
+# ExtraTrees | Efficiency: 94.1 | Best Fold: 3 (Val Loss: 0.1387)
+PARAMS_EXTRATREES_PURO = {'n_estimators': 159, 'max_depth': 23, 'min_samples_split': 6}
+
+# XGBoost | Efficiency: 75.7 | Best Fold: 4 (Val Loss: 0.1181)
+PARAMS_XGBOOST_PURO = {'n_estimators': 149, 'learning_rate': 0.20905536465404256, 'max_depth': 6, 'reg_lambda': 0.17169443566563192}
+
+# CatBoost | Efficiency: 82.1 | Best Fold: 4 (Val Loss: 0.1062)
+PARAMS_CATBOOST_PURO = {'iterations': 452, 'learning_rate': 0.05958389350068958, 'depth': 5, 'l2_leaf_reg': 0.014618962793704957}
+
+# CatBoost + BT | Efficiency: 79.5 | Best Fold: 4 (Val Loss: 0.1083)
+PARAMS_CATBOOST_BT_BACKTRANSLATION = {'iterations': 389, 'learning_rate': 0.07521439106679324, 'depth': 4, 'l2_leaf_reg': 9.639757903159516}
+
+# HistGradient + BT | Efficiency: 61.9 | Best Fold: 4 (Val Loss: 0.1257)
+PARAMS_HISTGRADIENT_BT_BACKTRANSLATION = {'learning_rate': 0.028180680291847244, 'max_iter': 119, 'max_depth': 7, 'l2_regularization': 0.057624872164786026}
+
+Saved: 4_5_Qualification_Report.txt
+
+Process completed successfully! All charts reflect only robust models.

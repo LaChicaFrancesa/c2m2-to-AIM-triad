@@ -1,0 +1,467 @@
+
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Mixed Committee K=9 (K-Fold Validated)</title>
+            <style>
+                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #ede7f6; padding: 40px; color: #333; }
+                h2 { color: #512da8; text-align: center; font-size: 2.2em; text-transform: uppercase; margin-bottom: 30px; }
+                .container { max-width: 1500px; margin: auto; }
+                table { width: 100%; border-collapse: separate; border-spacing: 0; background: white; border-radius: 15px; overflow: visible; box-shadow: 0 10px 30px rgba(0,0,0,0.15); table-layout: fixed; }
+                th { background-color: #9575cd; color: white; padding: 20px; font-size: 1.1em; text-transform: uppercase; cursor: pointer; position: sticky; top: 0; z-index: 10; user-select: none; }
+                th:first-child { border-top-left-radius: 15px; }
+                th:last-child { border-top-right-radius: 15px; }
+                tbody tr:last-child td:first-child { border-bottom-left-radius: 15px; }
+                tbody tr:last-child td:last-child { border-bottom-right-radius: 15px; }
+                th:hover { background-color: #512da8; transition: 0.3s; }
+                th::after { content: ' ↕'; opacity: 0.5; font-size: 0.8em; margin-left: 5px; }
+                th.asc::after { content: ' ▲'; opacity: 1; }
+                th.desc::after { content: ' ▼'; opacity: 1; }
+                td { padding: 18px; border-bottom: 1px solid #ede7f6; text-align: center; vertical-align: top; }
+                tr:hover { background-color: #e8eaf6; transition: 0.2s; }
+                
+                /* AJUSTE DE COLUMNAS: Damos más espacio a los nombres de las redes */
+                th:nth-child(1), td:nth-child(1) { width: 35%; text-align: left; font-size: 0.85em; line-height: 1.4; }
+                th:nth-child(2), td:nth-child(2) { width: 10%; }
+                th:nth-child(3), td:nth-child(3) { width: 10%; }
+                th:nth-child(4), td:nth-child(4) { width: 10%; }
+                th:nth-child(5), td:nth-child(5) { width: 10%; }
+                th:nth-child(6), td:nth-child(6) { width: 10%; }
+                th:nth-child(7), td:nth-child(7) { width: 15%; text-align: left; font-size: 0.9em; }
+
+                .delta { color: #757575; font-style: italic; font-weight: 500; }
+                .t-inf { color: #555; font-weight: 600; background-color: #fafafa; border-radius: 4px; }
+                .col-weights { font-family: 'Courier New', Courier, monospace; color: #555; line-height: 1.4; text-align: left; font-size: 0.9em; }
+                .col-society { font-weight: 500; color: #444; }
+                .highlight { color: #512da8; font-weight: bold; }
+            </style>
+            <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                function getCellValue(tr, idx) { return tr.children[idx].innerText.trim(); }
+                function comparer(idx, asc) {
+                    return function(a, b) {
+                        var v1 = getCellValue(asc ? a : b, idx);
+                        var v2 = getCellValue(asc ? b : a, idx);
+                        var n1 = parseFloat(v1.replace(/[^0-9.-]+/g,""));
+                        var n2 = parseFloat(v2.replace(/[^0-9.-]+/g,""));
+                        if (!isNaN(n1) && !isNaN(n2)) return n1 - n2;
+                        return v1.localeCompare(v2);
+                    };
+                }
+                var headers = document.querySelectorAll("th");
+                headers.forEach(function(th, idx) {
+                    th.addEventListener("click", function() {
+                        var table = th.closest("table");
+                        var tbody = table.querySelector("tbody");
+                        var rows = Array.from(tbody.querySelectorAll("tr"));
+                        var isAsc = th.classList.contains("asc");
+                        
+                        // Limpiar clases de todos los headers
+                        headers.forEach(h => h.classList.remove("asc", "desc"));
+                        
+                        // Alternar la clase actual
+                        if (isAsc) {
+                            th.classList.add("desc");
+                        } else {
+                            th.classList.add("asc");
+                        }
+                        
+                        rows.sort(comparer(idx, !isAsc));
+                        rows.forEach(function(tr) { tbody.appendChild(tr); });
+                    });
+                });
+            });
+            </script>
+        </head>
+        <body>
+            <div class="container">
+                <h2>Mixed Committee K=9 (Neural + Boosts)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hybrid Committee Members</th>
+                            <th>Mean Accuracy (CV)</th>
+                            <th>Max Fold</th>
+                            <th>Min Fold</th>
+                            <th>Fold Variance (Delta)</th>
+                            <th>Inference Time</th>
+                            <th>Optimal Weight Configuration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>76.9914%</td>
+                <td class='acc-max' style='color:#388e3c;'>84.5070%</td>
+                <td class='acc-min' style='color:#d32f2f;'>68.0556%</td>
+                <td class='delta'>16.4515</td>
+                <td class='t-inf'>⏱️ 5.8197 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 23.7048%<br><span class='highlight'>CatBoost + backtranslation</span>: 21.5988%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 15.4986%<br><span class='highlight'>Nomic_v1.5_8k</span>: 7.7594%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 7.6820%<br><span class='highlight'>Nomic_v1_8k</span>: 7.5122%<br><span class='highlight'>CatBoost Puro</span>: 7.0744%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 4.8136%<br><span class='highlight'>XGBoost Puro</span>: 4.3562%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>76.4319%</td>
+                <td class='acc-max' style='color:#388e3c;'>84.5070%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>17.8404</td>
+                <td class='t-inf'>⏱️ 5.4686 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 23.7417%<br><span class='highlight'>ExtraTrees Puro</span>: 23.0774%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 17.1351%<br><span class='highlight'>Nomic_v1_8k</span>: 9.7063%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.1387%<br><span class='highlight'>CatBoost Puro</span>: 8.0878%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 6.5121%<br><span class='highlight'>XGBoost Puro</span>: 1.9668%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 1.6341%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>76.4280%</td>
+                <td class='acc-max' style='color:#388e3c;'>81.6901%</td>
+                <td class='acc-min' style='color:#d32f2f;'>68.0556%</td>
+                <td class='delta'>13.6346</td>
+                <td class='t-inf'>⏱️ 5.4685 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 23.7287%<br><span class='highlight'>CatBoost + backtranslation</span>: 23.4121%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 16.1674%<br><span class='highlight'>Nomic_v1_8k</span>: 9.3417%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 7.5273%<br><span class='highlight'>CatBoost Puro</span>: 6.3236%<br><span class='highlight'>Nomic_v1.5_8k</span>: 5.5472%<br><span class='highlight'>XGBoost Puro</span>: 4.7867%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.1654%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>76.1502%</td>
+                <td class='acc-max' style='color:#388e3c;'>81.6901%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>15.0235</td>
+                <td class='t-inf'>⏱️ 5.7331 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 24.4291%<br><span class='highlight'>CatBoost + backtranslation</span>: 24.0299%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 15.6214%<br><span class='highlight'>Nomic_v1.5_8k</span>: 10.4022%<br><span class='highlight'>Nomic_v1_8k</span>: 7.8793%<br><span class='highlight'>CatBoost Puro</span>: 7.4963%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 4.0559%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 3.1689%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 2.9170%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>75.5869%</td>
+                <td class='acc-max' style='color:#388e3c;'>80.2817%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>13.6150</td>
+                <td class='t-inf'>⏱️ 5.7331 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 23.7634%<br><span class='highlight'>ExtraTrees Puro</span>: 23.0684%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 15.0562%<br><span class='highlight'>Nomic_v1.5_8k</span>: 9.2560%<br><span class='highlight'>CatBoost Puro</span>: 8.5116%<br><span class='highlight'>Nomic_v1_8k</span>: 8.1820%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 6.3267%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 3.9504%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 1.8853%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>75.3052%</td>
+                <td class='acc-max' style='color:#388e3c;'>78.8732%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>12.2066</td>
+                <td class='t-inf'>⏱️ 5.3819 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 24.8263%<br><span class='highlight'>ExtraTrees Puro</span>: 23.4429%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 17.4996%<br><span class='highlight'>Nomic_v1_8k</span>: 8.2408%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 7.8849%<br><span class='highlight'>CatBoost Puro</span>: 7.4553%<br><span class='highlight'>Nomic_v1.5_8k</span>: 7.3415%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 1.9929%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 1.3157%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>75.0274%</td>
+                <td class='acc-max' style='color:#388e3c;'>83.0986%</td>
+                <td class='acc-min' style='color:#d32f2f;'>65.2778%</td>
+                <td class='delta'>17.8208</td>
+                <td class='t-inf'>⏱️ 3.5677 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 24.7073%<br><span class='highlight'>CatBoost + backtranslation</span>: 23.9555%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 17.5278%<br><span class='highlight'>Nomic_v1_8k</span>: 12.6870%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.1257%<br><span class='highlight'>Nomic_v1.5_8k</span>: 4.9829%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 3.4366%<br><span class='highlight'>XGBoost Puro</span>: 2.7151%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 1.8622%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>75.0196%</td>
+                <td class='acc-max' style='color:#388e3c;'>78.8732%</td>
+                <td class='acc-min' style='color:#d32f2f;'>68.0556%</td>
+                <td class='delta'>10.8177</td>
+                <td class='t-inf'>⏱️ 4.6927 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 23.6048%<br><span class='highlight'>CatBoost + backtranslation</span>: 21.9496%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 15.9770%<br><span class='highlight'>Nomic_v1_8k</span>: 11.3840%<br><span class='highlight'>CatBoost Puro</span>: 7.3856%<br><span class='highlight'>XGBoost Puro</span>: 6.7974%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 5.1324%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.9377%<br><span class='highlight'>Nomic_v1.5_8k</span>: 3.8314%</td>
+            </tr><tr>
+                <td class='col-society'>Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>74.4601%</td>
+                <td class='acc-max' style='color:#388e3c;'>78.8732%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>12.2066</td>
+                <td class='t-inf'>⏱️ 4.3415 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 25.0388%<br><span class='highlight'>CatBoost + backtranslation</span>: 21.5170%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 17.7344%<br><span class='highlight'>Nomic_v1_8k</span>: 11.0962%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.1252%<br><span class='highlight'>CatBoost Puro</span>: 8.0791%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.4325%<br><span class='highlight'>XGBoost Puro</span>: 2.8912%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 2.0855%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Nomic_v1_8k, Nomic_v1.5_8k, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>74.4601%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>10.7981</td>
+                <td class='t-inf'>⏱️ 4.6927 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 24.3761%<br><span class='highlight'>CatBoost + backtranslation</span>: 21.4953%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 16.8849%<br><span class='highlight'>Nomic_v1.5_8k</span>: 9.6294%<br><span class='highlight'>Nomic_v1_8k</span>: 9.3659%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 5.2732%<br><span class='highlight'>CatBoost Puro</span>: 5.1054%<br><span class='highlight'>XGBoost Puro</span>: 4.6514%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.2184%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, TFIDF_Lex_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>74.4562%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>68.0556%</td>
+                <td class='delta'>9.4092</td>
+                <td class='t-inf'>⏱️ 5.4229 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 21.7959%<br><span class='highlight'>ExtraTrees Puro</span>: 19.4069%<br><span class='highlight'>Nomic_v1_8k</span>: 13.5598%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 12.3093%<br><span class='highlight'>CatBoost Puro</span>: 11.6580%<br><span class='highlight'>XGBoost Puro</span>: 6.5702%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 5.7598%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 4.7410%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 4.1990%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>74.1823%</td>
+                <td class='acc-max' style='color:#388e3c;'>78.8732%</td>
+                <td class='acc-min' style='color:#d32f2f;'>65.2778%</td>
+                <td class='delta'>13.5955</td>
+                <td class='t-inf'>⏱️ 5.4229 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 24.1220%<br><span class='highlight'>CatBoost + backtranslation</span>: 23.4525%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 16.7962%<br><span class='highlight'>Nomic_v1_8k</span>: 11.9157%<br><span class='highlight'>CatBoost Puro</span>: 7.9836%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 6.7270%<br><span class='highlight'>XGBoost Puro</span>: 3.4119%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.0662%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 2.5248%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>74.1784%</td>
+                <td class='acc-max' style='color:#388e3c;'>80.2817%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>13.6150</td>
+                <td class='t-inf'>⏱️ 3.5677 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 24.8515%<br><span class='highlight'>CatBoost + backtranslation</span>: 23.7107%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 16.9792%<br><span class='highlight'>Nomic_v1_8k</span>: 8.5328%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 6.7720%<br><span class='highlight'>XGBoost Puro</span>: 6.3840%<br><span class='highlight'>Nomic_v1.5_8k</span>: 5.0172%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 4.0621%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 3.6904%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.8967%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>10.7981</td>
+                <td class='t-inf'>⏱️ 3.2166 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 25.4081%<br><span class='highlight'>ExtraTrees Puro</span>: 24.4868%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 17.7487%<br><span class='highlight'>Nomic_v1_8k</span>: 8.8291%<br><span class='highlight'>Nomic_v1.5_8k</span>: 6.5126%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 5.1410%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 5.0637%<br><span class='highlight'>XGBoost Puro</span>: 3.7541%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.0559%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.8928%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>68.0556%</td>
+                <td class='delta'>9.4092</td>
+                <td class='t-inf'>⏱️ 5.0717 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 23.3835%<br><span class='highlight'>ExtraTrees Puro</span>: 21.6439%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 14.0821%<br><span class='highlight'>Nomic_v1_8k</span>: 13.8983%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 7.5366%<br><span class='highlight'>XGBoost Puro</span>: 6.3800%<br><span class='highlight'>CatBoost Puro</span>: 5.8164%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 4.3503%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 2.9090%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.6111%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>68.0556%</td>
+                <td class='delta'>8.0008</td>
+                <td class='t-inf'>⏱️ 5.3362 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 23.4651%<br><span class='highlight'>CatBoost + backtranslation</span>: 22.3536%<br><span class='highlight'>CatBoost Puro</span>: 13.3649%<br><span class='highlight'>Nomic_v1_8k</span>: 11.8476%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 11.4487%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 5.9719%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 5.8937%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.7815%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 1.8730%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.6072%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>69.4444%</td>
+                <td class='delta'>8.0203</td>
+                <td class='t-inf'>⏱️ 5.4257 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 31.3218%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 18.7426%<br><span class='highlight'>Nomic_v1.5_8k</span>: 9.3160%<br><span class='highlight'>CatBoost + backtranslation</span>: 9.1373%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.6619%<br><span class='highlight'>CatBoost Puro</span>: 7.4763%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 6.8806%<br><span class='highlight'>XGBoost Puro</span>: 4.6006%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.8629%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, BoW_Cosine_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.6033%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>70.8333%</td>
+                <td class='delta'>5.2230</td>
+                <td class='t-inf'>⏱️ 5.8190 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 26.4397%<br><span class='highlight'>ExtraTrees Puro</span>: 26.1833%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.4290%<br><span class='highlight'>Nomic_v1.5_8k</span>: 7.8408%<br><span class='highlight'>CatBoost Puro</span>: 7.6987%<br><span class='highlight'>Nomic_v1_8k</span>: 7.4340%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 6.8440%<br><span class='highlight'>XGBoost Puro</span>: 6.3751%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 2.7554%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.3333%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>9.3897</td>
+                <td class='t-inf'>⏱️ 4.6061 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 20.2924%<br><span class='highlight'>CatBoost Puro</span>: 18.8182%<br><span class='highlight'>CatBoost + backtranslation</span>: 16.2193%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 12.2139%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 10.0377%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.1411%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 7.4710%<br><span class='highlight'>Nomic_v1_8k</span>: 3.6507%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.1556%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1.5_8k, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.3255%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>69.4444%</td>
+                <td class='delta'>6.6119</td>
+                <td class='t-inf'>⏱️ 5.4257 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 21.9965%<br><span class='highlight'>CatBoost + backtranslation</span>: 20.9484%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 17.1934%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 14.3405%<br><span class='highlight'>Nomic_v1.5_8k</span>: 6.9199%<br><span class='highlight'>CatBoost Puro</span>: 6.6039%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 5.2473%<br><span class='highlight'>XGBoost Puro</span>: 3.9907%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 2.7595%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.0516%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>9.3897</td>
+                <td class='t-inf'>⏱️ 5.0746 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 24.0387%<br><span class='highlight'>ExtraTrees Puro</span>: 24.0235%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 22.4152%<br><span class='highlight'>CatBoost Puro</span>: 8.3469%<br><span class='highlight'>Nomic_v1.5_8k</span>: 7.9680%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 6.5112%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.4334%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 2.3879%<br><span class='highlight'>XGBoost Puro</span>: 0.8752%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.0516%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>10.7981</td>
+                <td class='t-inf'>⏱️ 5.4222 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 19.3243%<br><span class='highlight'>CatBoost + backtranslation</span>: 16.0632%<br><span class='highlight'>CatBoost Puro</span>: 15.3266%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 11.8127%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 9.1305%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 8.8472%<br><span class='highlight'>XGBoost Puro</span>: 7.6523%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 6.5227%<br><span class='highlight'>Nomic_v1_8k</span>: 5.3205%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Nomic_v1_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.0477%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>68.0556%</td>
+                <td class='delta'>8.0008</td>
+                <td class='t-inf'>⏱️ 4.2958 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 21.6884%<br><span class='highlight'>ExtraTrees Puro</span>: 20.3249%<br><span class='highlight'>CatBoost Puro</span>: 15.5709%<br><span class='highlight'>Nomic_v1_8k</span>: 14.7580%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 10.8745%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 6.9004%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.6930%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.4364%<br><span class='highlight'>XGBoost Puro</span>: 2.7535%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>73.0438%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>69.4444%</td>
+                <td class='delta'>6.6119</td>
+                <td class='t-inf'>⏱️ 5.8190 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 27.3536%<br><span class='highlight'>CatBoost + backtranslation</span>: 24.2375%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 9.7628%<br><span class='highlight'>CatBoost Puro</span>: 7.6941%<br><span class='highlight'>Nomic_v1_8k</span>: 7.4643%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 6.8976%<br><span class='highlight'>Nomic_v1.5_8k</span>: 6.4093%<br><span class='highlight'>XGBoost Puro</span>: 5.6984%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 4.4824%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>72.7739%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>65.2778%</td>
+                <td class='delta'>12.1870</td>
+                <td class='t-inf'>⏱️ 4.6931 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 26.9373%<br><span class='highlight'>CatBoost Puro</span>: 19.6172%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 17.4480%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.8207%<br><span class='highlight'>Nomic_v1_8k</span>: 7.7530%<br><span class='highlight'>Nomic_v1.5_8k</span>: 7.6787%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 5.3052%<br><span class='highlight'>XGBoost Puro</span>: 3.4254%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.0145%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>72.7700%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>9.3897</td>
+                <td class='t-inf'>⏱️ 5.3391 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 25.0992%<br><span class='highlight'>ExtraTrees Puro</span>: 25.0573%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 18.4995%<br><span class='highlight'>CatBoost Puro</span>: 10.1164%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.4531%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 4.8422%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.3220%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 2.8844%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 1.7258%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>72.4922%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>65.2778%</td>
+                <td class='delta'>12.1870</td>
+                <td class='t-inf'>⏱️ 3.1737 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 25.2603%<br><span class='highlight'>CatBoost + backtranslation</span>: 22.1361%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 18.3891%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 10.3891%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.3173%<br><span class='highlight'>XGBoost Puro</span>: 5.2118%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.7626%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 3.3055%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.2282%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>72.4883%</td>
+                <td class='acc-max' style='color:#388e3c;'>80.2817%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>13.6150</td>
+                <td class='t-inf'>⏱️ 4.3419 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 30.2834%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 24.5127%<br><span class='highlight'>CatBoost Puro</span>: 12.5622%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.9521%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.0946%<br><span class='highlight'>XGBoost Puro</span>: 4.9454%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 4.0988%<br><span class='highlight'>Nomic_v1_8k</span>: 3.6235%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 2.9273%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>72.4844%</td>
+                <td class='acc-max' style='color:#388e3c;'>74.6479%</td>
+                <td class='acc-min' style='color:#d32f2f;'>68.0556%</td>
+                <td class='delta'>6.5923</td>
+                <td class='t-inf'>⏱️ 3.4811 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 23.7193%<br><span class='highlight'>ExtraTrees Puro</span>: 22.6648%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 16.9175%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.4644%<br><span class='highlight'>Nomic_v1_8k</span>: 8.3362%<br><span class='highlight'>Nomic_v1.5_8k</span>: 6.2150%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 5.1883%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 4.7382%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.7562%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>72.2066%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>10.7981</td>
+                <td class='t-inf'>⏱️ 5.4679 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 26.2505%<br><span class='highlight'>CatBoost + backtranslation</span>: 23.9262%<br><span class='highlight'>Nomic_v1_8k</span>: 11.9760%<br><span class='highlight'>Nomic_v1.5_8k</span>: 11.4638%<br><span class='highlight'>CatBoost Puro</span>: 9.9743%<br><span class='highlight'>XGBoost Puro</span>: 6.0571%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 5.4168%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.1704%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 1.7648%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>72.1987%</td>
+                <td class='acc-max' style='color:#388e3c;'>78.8732%</td>
+                <td class='acc-min' style='color:#d32f2f;'>69.0141%</td>
+                <td class='delta'>9.8592</td>
+                <td class='t-inf'>⏱️ 4.6931 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 26.4558%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 20.0608%<br><span class='highlight'>CatBoost Puro</span>: 11.3907%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 10.1826%<br><span class='highlight'>Nomic_v1_8k</span>: 9.5972%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.8725%<br><span class='highlight'>XGBoost Puro</span>: 5.7100%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 5.2616%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 2.4686%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, ExtraTrees Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>71.9249%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>9.3897</td>
+                <td class='t-inf'>⏱️ 5.7324 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 18.5204%<br><span class='highlight'>CatBoost Puro</span>: 16.0574%<br><span class='highlight'>CatBoost + backtranslation</span>: 15.7750%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 9.8724%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 9.0508%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 8.9252%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.8559%<br><span class='highlight'>Nomic_v1.5_8k</span>: 7.7233%<br><span class='highlight'>Nomic_v1_8k</span>: 5.2195%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>71.6432%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>66.6667%</td>
+                <td class='delta'>9.3897</td>
+                <td class='t-inf'>⏱️ 4.2987 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 21.0777%<br><span class='highlight'>CatBoost Puro</span>: 18.4354%<br><span class='highlight'>CatBoost + backtranslation</span>: 17.0152%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 10.1011%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 10.0036%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.4263%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 6.5976%<br><span class='highlight'>XGBoost Puro</span>: 5.7253%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 2.6179%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>71.3732%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>62.5000%</td>
+                <td class='delta'>13.5563</td>
+                <td class='t-inf'>⏱️ 5.4250 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>Snowflake_Arctic_L_8k</span>: 18.5053%<br><span class='highlight'>ExtraTrees Puro</span>: 18.2091%<br><span class='highlight'>CatBoost Puro</span>: 14.1466%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 13.9987%<br><span class='highlight'>CatBoost + backtranslation</span>: 11.9861%<br><span class='highlight'>Nomic_v1.5_8k</span>: 10.5282%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 5.4244%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 4.4674%<br><span class='highlight'>XGBoost Puro</span>: 2.7341%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>70.2426%</td>
+                <td class='acc-max' style='color:#388e3c;'>74.6479%</td>
+                <td class='acc-min' style='color:#d32f2f;'>63.8889%</td>
+                <td class='delta'>10.7590</td>
+                <td class='t-inf'>⏱️ 3.5670 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 23.2226%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 19.4367%<br><span class='highlight'>CatBoost + backtranslation</span>: 17.5337%<br><span class='highlight'>Nomic_v1.5_8k</span>: 11.1803%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 10.0608%<br><span class='highlight'>Nomic_v1_8k</span>: 6.8551%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 6.0445%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.9271%<br><span class='highlight'>XGBoost Puro</span>: 1.7392%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>70.2308%</td>
+                <td class='acc-max' style='color:#388e3c;'>71.8310%</td>
+                <td class='acc-min' style='color:#d32f2f;'>67.6056%</td>
+                <td class='delta'>4.2254</td>
+                <td class='t-inf'>⏱️ 4.6920 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost Puro</span>: 20.6350%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 15.5494%<br><span class='highlight'>CatBoost + backtranslation</span>: 11.8796%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 10.1783%<br><span class='highlight'>Nomic_v1.5_8k</span>: 9.8628%<br><span class='highlight'>Nomic_v1_8k</span>: 9.1170%<br><span class='highlight'>ExtraTrees Puro</span>: 8.1476%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 7.3590%<br><span class='highlight'>XGBoost Puro</span>: 7.2714%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, TFIDF_Char_Unlimited, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>69.9609%</td>
+                <td class='acc-max' style='color:#388e3c;'>78.8732%</td>
+                <td class='acc-min' style='color:#d32f2f;'>63.8889%</td>
+                <td class='delta'>14.9844</td>
+                <td class='t-inf'>⏱️ 5.7358 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 28.7791%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 19.6931%<br><span class='highlight'>Nomic_v1_8k</span>: 12.5154%<br><span class='highlight'>CatBoost Puro</span>: 11.3775%<br><span class='highlight'>Nomic_v1.5_8k</span>: 11.1062%<br><span class='highlight'>XGBoost Puro</span>: 5.4674%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 4.6174%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 3.2923%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.1515%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>69.9570%</td>
+                <td class='acc-max' style='color:#388e3c;'>74.6479%</td>
+                <td class='acc-min' style='color:#d32f2f;'>65.2778%</td>
+                <td class='delta'>9.3701</td>
+                <td class='t-inf'>⏱️ 4.6924 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>Snowflake_Arctic_L_8k</span>: 18.4846%<br><span class='highlight'>ExtraTrees Puro</span>: 16.8409%<br><span class='highlight'>Nomic_v1_8k</span>: 14.2320%<br><span class='highlight'>CatBoost Puro</span>: 13.7669%<br><span class='highlight'>XGBoost Puro</span>: 11.6874%<br><span class='highlight'>Nomic_v1.5_8k</span>: 11.6396%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 7.2821%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.0334%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.0330%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>69.9570%</td>
+                <td class='acc-max' style='color:#388e3c;'>73.2394%</td>
+                <td class='acc-min' style='color:#d32f2f;'>65.2778%</td>
+                <td class='delta'>7.9617</td>
+                <td class='t-inf'>⏱️ 4.2962 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 27.7918%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 18.6282%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 9.3631%<br><span class='highlight'>Nomic_v1_8k</span>: 9.2730%<br><span class='highlight'>CatBoost Puro</span>: 7.8091%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 7.3554%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 7.1087%<br><span class='highlight'>XGBoost Puro</span>: 6.3867%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 6.2839%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>69.6792%</td>
+                <td class='acc-max' style='color:#388e3c;'>77.4648%</td>
+                <td class='acc-min' style='color:#d32f2f;'>63.8889%</td>
+                <td class='delta'>13.5759</td>
+                <td class='t-inf'>⏱️ 5.7358 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 27.4721%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 18.7886%<br><span class='highlight'>Nomic_v1_8k</span>: 10.7404%<br><span class='highlight'>CatBoost Puro</span>: 9.0108%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.6340%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 8.5262%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.0833%<br><span class='highlight'>XGBoost Puro</span>: 6.8081%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 1.9365%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, XGBoost Puro, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>69.3975%</td>
+                <td class='acc-max' style='color:#388e3c;'>76.0563%</td>
+                <td class='acc-min' style='color:#d32f2f;'>63.8889%</td>
+                <td class='delta'>12.1674</td>
+                <td class='t-inf'>⏱️ 5.3847 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 29.3355%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 20.8363%<br><span class='highlight'>Nomic_v1_8k</span>: 13.2908%<br><span class='highlight'>CatBoost Puro</span>: 10.1399%<br><span class='highlight'>Nomic_v1.5_8k</span>: 8.4653%<br><span class='highlight'>XGBoost Puro</span>: 8.0510%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 7.2615%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 2.0460%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 0.5737%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>69.3936%</td>
+                <td class='acc-max' style='color:#388e3c;'>73.2394%</td>
+                <td class='acc-min' style='color:#d32f2f;'>65.2778%</td>
+                <td class='delta'>7.9617</td>
+                <td class='t-inf'>⏱️ 4.6065 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 29.5268%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 23.4812%<br><span class='highlight'>Nomic_v1.5_8k</span>: 11.8825%<br><span class='highlight'>Nomic_v1_8k</span>: 11.6451%<br><span class='highlight'>CatBoost Puro</span>: 10.4708%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 5.2589%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 2.9150%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 2.4680%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 2.3516%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>67.9930%</td>
+                <td class='acc-max' style='color:#388e3c;'>73.2394%</td>
+                <td class='acc-min' style='color:#d32f2f;'>62.5000%</td>
+                <td class='delta'>10.7394</td>
+                <td class='t-inf'>⏱️ 3.5661 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>ExtraTrees Puro</span>: 28.4674%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 23.5558%<br><span class='highlight'>Nomic_v1_8k</span>: 14.0155%<br><span class='highlight'>Nomic_v1.5_8k</span>: 10.1466%<br><span class='highlight'>CatBoost Puro</span>: 7.7423%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 4.9107%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 3.8666%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.6701%<br><span class='highlight'>XGBoost Puro</span>: 3.6250%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, CatBoost Puro, CatBoost + backtranslation</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>67.9890%</td>
+                <td class='acc-max' style='color:#388e3c;'>71.8310%</td>
+                <td class='acc-min' style='color:#d32f2f;'>63.3803%</td>
+                <td class='delta'>8.4507</td>
+                <td class='t-inf'>⏱️ 5.6492 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>CatBoost + backtranslation</span>: 20.6224%<br><span class='highlight'>CatBoost Puro</span>: 16.4977%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 14.3966%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 12.8926%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 9.5334%<br><span class='highlight'>Nomic_v1.5_8k</span>: 9.1615%<br><span class='highlight'>Nomic_v1_8k</span>: 7.5573%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 5.4924%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 3.8462%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, ExtraTrees Puro, XGBoost Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>63.2121%</td>
+                <td class='acc-max' style='color:#388e3c;'>67.6056%</td>
+                <td class='acc-min' style='color:#d32f2f;'>56.3380%</td>
+                <td class='delta'>11.2676</td>
+                <td class='t-inf'>⏱️ 4.2991 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>Snowflake_Arctic_M_2k</span>: 15.8155%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 13.7433%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 13.5618%<br><span class='highlight'>Nomic_v1.5_8k</span>: 12.7143%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 10.0053%<br><span class='highlight'>XGBoost Puro</span>: 9.3183%<br><span class='highlight'>ExtraTrees Puro</span>: 8.8024%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 8.4177%<br><span class='highlight'>CatBoost Puro</span>: 7.6214%</td>
+            </tr><tr>
+                <td class='col-society'>Snowflake_Arctic_M_2k, Snowflake_Arctic_L_8k, Nomic_v1_8k, Nomic_v1.5_8k, TFIDF_Lex_Unlimited, BoW_Cosine_Unlimited, TFIDF_Char_Unlimited, XGBoost Puro, CatBoost Puro</td>
+                <td class='acc-mean' style='font-weight:bold; font-size:1.1em;'>57.8599%</td>
+                <td class='acc-max' style='color:#388e3c;'>61.9718%</td>
+                <td class='acc-min' style='color:#d32f2f;'>47.8873%</td>
+                <td class='delta'>14.0845</td>
+                <td class='t-inf'>⏱️ 4.6092 sec/doc</td>
+                <td class='col-weights'><span class='highlight'>Nomic_v1.5_8k</span>: 19.7075%<br><span class='highlight'>XGBoost Puro</span>: 15.2491%<br><span class='highlight'>TFIDF_Char_Unlimited</span>: 14.8693%<br><span class='highlight'>BoW_Cosine_Unlimited</span>: 12.9070%<br><span class='highlight'>Nomic_v1_8k</span>: 11.4471%<br><span class='highlight'>Snowflake_Arctic_L_8k</span>: 9.1955%<br><span class='highlight'>Snowflake_Arctic_M_2k</span>: 7.3327%<br><span class='highlight'>TFIDF_Lex_Unlimited</span>: 5.0117%<br><span class='highlight'>CatBoost Puro</span>: 4.2801%</td>
+            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </body>
+        </html>
+        
